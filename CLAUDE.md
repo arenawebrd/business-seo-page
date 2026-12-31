@@ -6,7 +6,8 @@ This file is the source of truth for how to work with the SEO_brief Astro projec
 
 This is a static Astro site demonstrating the SEO workflow for a fictional Melbourne plumber (Plumbing Co). Six versions show progressive SEO implementation from scaffold to full technical SEO.
 
-- **Stack:** Astro 5, TypeScript, Tailwind CSS 4
+- **Stack:** Astro 7, TypeScript, Tailwind CSS 4
+- **Verify changes with:** `npm run check` (astro check — must be 0 errors) and `npm run build`
 - **Output:** Static site to `dist/`
 - **Content:** Markdown files in `src/content/blog/` and `src/content/services/`, managed via Content Collections
 - **Data:** TypeScript files in `src/data/` for structured content (business info, service data)
@@ -36,6 +37,8 @@ title: "Post title"
 description: "Meta description"
 slug: "post-slug"
 publishedAt: "2024-01-15"
+updatedAt: "2024-01-15" # optional — only set when actually updated
+closingNote: "Optional closing paragraphs rendered in the Still stuck CTA section"
 readingMinutes: 6
 primaryKeyword: "primary keyword"
 keywordCluster: ["related", "keywords"]
@@ -57,7 +60,7 @@ faqs:
 ---
 ```
 
-Body content follows frontmatter. Use standard markdown with headings (##, ###), paragraphs, lists, bold/italic as needed.
+Body content follows frontmatter. Use standard markdown with headings (##, ###), paragraphs, lists, bold/italic as needed. Do NOT add `## Frequently asked` or `## Still stuck` sections to the body — FAQs live in frontmatter (`faqs`) and the closing CTA text in `closingNote`. Section images are inserted automatically before H2s (see Tech SEO below).
 
 ### Services
 
@@ -101,15 +104,17 @@ The Content Collections schema is defined in `src/content.config.ts`. Don't chan
 
 ## Data files
 
-- `src/data/business.ts` — Business info (name, address, phone, hours, service areas, socials, review). This is the single source of truth for business data. Import it where needed.
-- `src/data/toilet-repair.ts` — Structured data for the toilet repair service page. Used by `src/pages/v4/index.astro`.
+- `src/data/business.ts` — Business info (name, address, phone, hours, service areas, socials, review). This is the single source of truth for business data. Import it where needed. (The canonical domain is NOT here — it lives in `astro.config.mjs` via `SITE_URL`; read it with `Astro.site`.)
+- `src/data/locations.ts` — Service-area suburbs used by `/locations/`.
+- `src/data/landing-baldwin-park.ts` — Demo-only data for the v4 landing page.
+- Service pages are driven purely by `src/content/services/*.md` frontmatter — there is no parallel TS data file. Don't add one.
 
 ## Components
 
 ### Home components (`src/components/home/`)
 
 - `Hero.astro` — Homepage hero with call to action
-- `FeatureGrid.astro` — Service feature grid (5 services)
+- `FeatureGrid.astro` — Service feature grid (links to service pages; hrefs are props so the v4 demo can override them)
 - `HowItWorks.astro` — 3-step process section
 - `Testimonials.astro` — 3 customer testimonials
 - `ServiceAreas.astro` — Service areas list
@@ -118,27 +123,27 @@ The Content Collections schema is defined in `src/content.config.ts`. Don't chan
 ### Blog components (`src/components/blog/`)
 
 - `AuthorCard.astro` — Author bio card with initials avatar
-- `BackToTop.astro` — Floating back-to-top button (appears on scroll)
-- `BlogBody.astro` — Article wrapper with title, author info, and slot for content
+- `BackToTop.astro` — Back-to-top anchor link at the foot of an article
+- `BlogArticle.astro` — The one article renderer. Used by `/blog/[slug]` (variant `standard`) and the v2/v3/v5/v6 demos (variants `bare`/`voiced`/`onpage`/`technical`). Renders the collection entry with Astro's `render()` — never hand-parse Markdown.
 - `Breadcrumbs.astro` — Breadcrumb navigation
-- `FAQ.astro` — FAQ section with collapsible details
-- `SectionImage.astro` — Responsive image with optional caption
-- `TableOfContents.astro` — Sidebar table of contents (links to section IDs)
-- `VersionBanner.astro` — Small version/chapter label
+- `FAQ.astro` — FAQ section (definition list) with optional `id` anchor
+- `SectionImage.astro` — Optimized image (`astro:assets`) with Pexels attribution caption
+- `TableOfContents.astro` — "On this page" nav (links to heading IDs from `render()`)
+- `VersionBanner.astro` — Small version/chapter label (v1 demo)
 
 ### SEO components (`src/components/seo/`)
 
 - `BlogJsonLd.astro` — JSON-LD structured data for blog posts
 - `LocalBusinessJsonLd.astro` — JSON-LD for LocalBusiness schema
 - `OrganizationJsonLd.astro` — JSON-LD for Organization schema
-- `TechSeoScorecard.astro` — Technical SEO scorecard display
+- `TechSeoScorecard.astro` — Technical SEO scorecard display (used by the v6 demo)
 
 ### Site components (`src/components/site/`)
 
-- `Header.astro` — Sticky header with navigation and call button
-- `Footer.astro` — Footer with links and business info
+- `Header.astro` — Sticky header with desktop nav, call button, and a JS-free mobile menu (`<details>`)
+- `Footer.astro` — Footer with links and business info (service links come from the services collection)
 - `Logo.astro` — SVG logo mark + name
-- `VersionSwitcher.astro` — Version navigation for demo pages
+- `WhatsApp.astro` — Floating WhatsApp button, only rendered when `business.whatsappNumber` is a mobile number
 
 ## Pages
 
@@ -146,14 +151,19 @@ The Content Collections schema is defined in `src/content.config.ts`. Don't chan
 
 - `src/pages/index.astro` — Homepage (six-version demo + real site structure)
 - `src/pages/about/index.astro` — About page
-- `src/pages/contact/index.astro` — Contact page
-- `src/pages/services/index.astro` — Services listing
+- `src/pages/contact/index.astro` — Contact page (static form opens the visitor's email app via `mailto:` — there is no email backend)
+- `src/pages/services/index.astro` — Services listing (from the services collection)
 - `src/pages/services/[slug].astro` — Individual service page
 - `src/pages/blog/index.astro` — Blog listing
-- `src/pages/blog/[slug].astro` — Individual blog post
-- `src/pages/blog/why-your-toilet-keeps-running.astro` — Specific blog post (legacy, kept for reference)
+- `src/pages/blog/[slug].astro` — Individual blog post (thin wrapper around `BlogArticle`)
+- `src/pages/locations/index.astro` — Service areas listing
+- `src/pages/locations/[suburb]/index.astro` — Individual location page
+- `src/pages/404.astro` — Not-found page (noindex)
+- `src/pages/robots.txt.ts` — Build-time robots.txt generated from `Astro.site`
 
 ### Demo version pages
+
+Demo pages (`/v1/`–`/v6/`) render the same collection posts as `/blog/` through `BlogArticle` variants, plus the v1 explainer and the v4 Baldwin Park landing. They are `noindex` (BaseLayout `noindex` prop) and excluded from the sitemap in `astro.config.mjs` — keep it that way.
 
 - `src/pages/v1/index.astro` — Scaffolded site demo
 - `src/pages/v2/index.astro` — AI blog slop demo
@@ -164,9 +174,11 @@ The Content Collections schema is defined in `src/content.config.ts`. Don't chan
 
 ## Tech SEO
 
-- Sitemap is generated automatically by `@astrojs/sitemap` based on `site` in `astro.config.mjs`
-- Robots.txt is in `public/robots.txt`
-- OG images and favicons are in `public/`
+- Sitemap is generated automatically by `@astrojs/sitemap` based on `site` in `astro.config.mjs` (env `SITE_URL`); demo routes `/v1/`–`/v6/` are filtered out
+- Robots.txt is generated at build time by `src/pages/robots.txt.ts` from `Astro.site` — there is no `public/robots.txt`
+- OG image (`public/og/default.png`, 1200×630) and favicon (`public/favicon.svg`) are in `public/` — keep them real, the layout references them on every page
+- Fonts are self-hosted via Fontsource variable packages (imported in `BaseLayout`) — no Google Fonts
+- Blog section images live in `src/assets/blog/<post-slug>/` and are inserted before H2s by the `sectionImages` remark plugin (`src/lib/remark-section-images.mjs`, wired via `unified()` in `astro.config.mjs`); attribution/metadata lives in `src/content/pexels.json`, refreshed by `node scripts/fetch-pexels.mjs`
 - JSON-LD structured data is in the SEO components — include relevant ones on each page
 
 ## When in doubt

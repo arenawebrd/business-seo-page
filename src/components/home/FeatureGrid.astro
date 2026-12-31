@@ -1,11 +1,25 @@
 ---
 import { business } from '../../data/business';
+
+interface Props {
+  hrefBlocked?: string;
+  hrefHotWater?: string;
+  hrefTaps?: string;
+  hrefBurst?: string;
+}
+
+const {
+  hrefBlocked = '/services/blocked-drain/',
+  hrefHotWater = '/services/hot-water/',
+  hrefTaps = '/services/leaking-taps/',
+  hrefBurst = '/services/burst-pipes/',
+} = Astro.props;
 ---
 
 <section id="services" class="container-x mt-6 md:mt-0">
   <div class="grid grid-cols-1 gap-4 md:grid-cols-4 md:gap-5">
     <a
-      href="#contact"
+      href={hrefBlocked}
       class="group relative flex flex-col overflow-hidden rounded-3xl bg-ink text-paper md:col-span-2 md:row-span-2"
     >
       <div class="absolute right-5 top-5 z-10">
@@ -30,7 +44,7 @@ import { business } from '../../data/business';
     </a>
 
     <a
-      href="#contact"
+      href={hrefHotWater}
       class="group relative flex flex-col overflow-hidden rounded-3xl bg-brand-soft"
     >
       <div class="absolute right-4 top-4 z-10">
@@ -75,7 +89,7 @@ import { business } from '../../data/business';
     </div>
 
     <a
-      href="#contact"
+      href={hrefTaps}
       class="group relative flex flex-col overflow-hidden rounded-3xl bg-[#F3EFE6]"
     >
       <div class="absolute right-4 top-4 z-10">
@@ -102,7 +116,7 @@ import { business } from '../../data/business';
     </a>
 
     <a
-      href="#contact"
+      href={hrefBurst}
       class="group relative flex flex-col overflow-hidden rounded-3xl bg-[#FFF4C9]"
     >
       <div class="absolute right-4 top-4 z-10">

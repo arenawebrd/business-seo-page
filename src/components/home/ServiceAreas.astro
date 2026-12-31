@@ -1,5 +1,8 @@
 ---
 import { business } from '../../data/business';
+import { locations } from '../../data/locations';
+import { hqPin, branchPins, suburbPins } from '../../lib/maps';
+import ServiceMap from '../site/ServiceMap.astro';
 ---
 
 <section class="container-x mt-24 md:mt-32">
@@ -10,7 +13,7 @@ import { business } from '../../data/business';
           Where we work
         </div>
         <h2 class="mt-3 font-display text-3xl font-bold leading-[1.05] tracking-tightest md:text-5xl">
-          Inner south Melbourne. <br />
+          {business.region}. <br />
           <span class="text-brand">On the road in under 60 minutes.</span>
         </h2>
         <p class="mt-5 max-w-xl text-paper/70">
@@ -34,6 +37,17 @@ import { business } from '../../data/business';
           recommend someone we trust.
         </p>
       </div>
+    </div>
+
+    <div class="mt-10">
+      <ServiceMap
+        title={`Map of ${business.name}'s service area around ${business.address.suburb}`}
+        pins={[hqPin(), ...branchPins(), ...suburbPins(locations)]}
+        radiusKm={business.serviceArea.radiusKm}
+        polygon={business.serviceArea.polygon}
+        class="border-white/10 shadow-none"
+        heightClass="h-[280px] md:h-[340px]"
+      />
     </div>
   </div>
 </section>

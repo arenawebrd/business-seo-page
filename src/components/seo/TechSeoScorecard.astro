@@ -1,14 +1,15 @@
 ---
 const items = [
-  { label: 'sitemap.xml', detail: 'Auto-generated, lists every indexable route', href: '/sitemap.xml' },
-  { label: 'robots.txt', detail: 'Allows all crawlers, points to the sitemap', href: '/robots.txt' },
+  { label: 'sitemap-index.xml', detail: 'Auto-generated via @astrojs/sitemap (demo routes excluded)', href: '/sitemap-index.xml' },
+  { label: 'robots.txt', detail: 'Generated from Astro.site, points to the sitemap', href: '/robots.txt' },
   { label: 'Canonical URLs', detail: 'Every page declares its canonical to prevent duplicates' },
-  { label: 'Open Graph + Twitter Card meta', detail: 'Sharable previews for every page' },
+  { label: 'Open Graph + Twitter Card meta', detail: 'Sharable previews with a real 1200×630 og:image on every page' },
   { label: 'Mobile-first viewport', detail: 'Responsive by default, no horizontal scroll' },
   { label: 'Semantic HTML5', detail: '<header>, <nav>, <main>, <article>, <footer> — a11y and SEO both win' },
   { label: 'Static pre-rendering (SSG)', detail: 'Every page is finished HTML before Google asks' },
-  { label: 'Image width/height attributes', detail: 'Prevents CLS, boosts Core Web Vitals' },
-  { label: 'Font optimization', detail: 'Self-hosted webfonts via Google Fonts, no FOUT' },
+  { label: 'Image width/height attributes', detail: 'Prevents CLS, boosts Core Web Vitals (astro:assets everywhere)' },
+  { label: 'Font optimization', detail: 'Self-hosted variable fonts via Fontsource, font-display: swap' },
+  { label: 'Favicon', detail: 'SVG favicon in /public, referenced from the base layout', href: '/favicon.svg' },
 ];
 ---
 

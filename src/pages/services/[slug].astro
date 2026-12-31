@@ -2,6 +2,9 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 import { business } from '../../data/business';
+import { siteUrl } from '../../lib/site';
+import { getServiceImage } from '../../lib/site-images';
+import SiteImage from '../../components/site/SiteImage.astro';
 
 export async function getStaticPaths() {
   const services = await getCollection('services');
@@ -13,13 +16,46 @@ export async function getStaticPaths() {
 
 const { service } = Astro.props;
 const s = service.data;
+const heroImage = getServiceImage(s.slug);
+
+const site = siteUrl(Astro.site);
+const serviceJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Service',
+  name: s.title,
+  description: s.tagline,
+  provider: { '@type': 'Plumber', name: business.name, telephone: business.phoneE164 },
+  areaServed: business.serviceAreas,
+  url: `${site}/services/${s.slug}/`,
+};
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: s.faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+};
+const breadcrumbJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${site}/` },
+    { '@type': 'ListItem', position: 2, name: 'Services', item: `${site}/services/` },
+    { '@type': 'ListItem', position: 3, name: s.title, item: `${site}/services/${s.slug}/` },
+  ],
+};
 ---
 
 <BaseLayout
-  title={`${s.title} | Plumbing Co`}
+  title={s.title}
   description={s.tagline}
   canonical={`/services/${s.slug}/`}
 >
+  <script type="application/ld+json" set:html={JSON.stringify(serviceJsonLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(breadcrumbJsonLd)} />
   <section class="container-x py-10 md:py-16">
     <div class="mx-auto max-w-4xl">
       {/* Hero */}
@@ -31,7 +67,7 @@ const s = service.data;
           {s.hero.sub}
         </p>
         <div class="mt-8 flex flex-wrap justify-center gap-4">
-          <a href="tel:+61390418200" class="btn-brand">
+          <a href={`tel:${business.phoneE164}`} class="btn-brand">
             Call {business.phone}
           </a>
           <a href="#pricing" class="btn-primary">
@@ -51,6 +87,18 @@ const s = service.data;
           </div>
         ))}
       </div>
+
+      {heroImage && (
+        <SiteImage
+          image={heroImage}
+          class="mt-12"
+          imgClass="aspect-[16/9] w-full rounded-3xl object-cover shadow-card"
+          widths={[640, 960, 1280]}
+          sizes="(min-width: 1024px) 896px, 100vw"
+          priority
+          credit
+        />
+      )}
 
       {/* Problems */}
       <div class="mt-16">
@@ -152,10 +200,10 @@ const s = service.data;
           Ready to get it fixed?
         </h2>
         <p class="mt-4 text-ink/60">
-          Same-day service across Melbourne's inner south. Call us or book online.
+          Same-day service across {business.region}. Call us or book online.
         </p>
         <div class="mt-8 flex flex-wrap justify-center gap-4">
-          <a href="tel:+61390418200" class="btn-brand">
+          <a href={`tel:${business.phoneE164}`} class="btn-brand">
             Call {business.phone}
           </a>
         </div>

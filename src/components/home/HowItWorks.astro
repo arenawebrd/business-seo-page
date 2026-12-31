@@ -1,4 +1,9 @@
 ---
+import { getSiteImage } from '../../lib/site-images';
+import SiteImage from '../site/SiteImage.astro';
+
+const heroImage = getSiteImage('home-plumber');
+
 const steps = [
   {
     n: '01',
@@ -29,6 +34,16 @@ const steps = [
         We built our pricing model after getting sick of hearing "the other guy charged me
         $900 for a washer". Flat prices, approved before we start.
       </p>
+      {heroImage && (
+        <SiteImage
+          image={heroImage}
+          class="mt-8"
+          imgClass="aspect-[4/3] w-full rounded-2xl object-cover shadow-card"
+          widths={[400, 640, 800]}
+          sizes="(min-width: 768px) 340px, 100vw"
+          credit
+        />
+      )}
     </div>
 
     <ol class="grid gap-4 md:col-span-8 md:grid-cols-3">

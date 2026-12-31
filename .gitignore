@@ -7,6 +7,7 @@ dist/
 # astro
 .astro/
 .astro_old*/
+scripts.legacy-root/
 
 # env files
 .env

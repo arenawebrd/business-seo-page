@@ -1,34 +1,20 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
-import pexels from '../../content/pexels.json';
+import { Image } from 'astro:assets';
+import { getBlogImage } from '../../lib/images';
+import { formatDate } from '../../lib/utils';
+import { business } from '../../data/business';
 
 const posts = await getCollection('blog');
-const sortedPosts = posts.sort((a, b) =>
-  new Date(b.data.publishedAt).getTime() - new Date(a.data.publishedAt).getTime()
+const sortedPosts = [...posts].sort(
+  (a, b) => new Date(b.data.publishedAt).getTime() - new Date(a.data.publishedAt).getTime(),
 );
-
-const runningToiletImg = (pexels as Record<string, any>)["plumber-for-running-toilet"]?.hero;
-const lowWaterImg = (pexels as Record<string, any>)["plumber-for-low-water-pressure"]?.hero;
-
-function getImage(slug: string) {
-  if (slug === 'plumber-for-running-toilet') return runningToiletImg;
-  if (slug === 'plumber-for-low-water-pressure-v2' || slug === 'plumber-for-low-water-pressure-v3' || slug === 'low-water-pressure') return lowWaterImg;
-  return null;
-}
-
-function formatDate(iso: string) {
-  return new Date(iso).toLocaleDateString('en-AU', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
-}
 ---
 
 <BaseLayout
-  title="Plumbing advice & guides — Plumbing Co"
-  description="Honest, plainly-written plumbing advice from a licensed Melbourne plumber. Fix it yourself where you can. Know when to call someone where you can't."
+  title="Plumbing advice & guides"
+  description={`Honest, plainly-written plumbing advice from a licensed ${business.city} plumber. Fix it yourself where you can. Know when to call someone where you can't.`}
   canonical="/blog/"
 >
   <section class="container-x pt-10 pb-20 md:pt-16">
@@ -43,88 +29,66 @@ function formatDate(iso: string) {
       </p>
     </header>
 
-    {/* All posts */}
-    <div class="mt-14 grid gap-5 md:grid-cols-2">
+    <div class="mx-auto mt-12 grid max-w-5xl gap-3 sm:grid-cols-2">
       {sortedPosts.map((post, i) => {
-        const img = getImage(post.data.slug);
+        const img = getBlogImage(post.data.slug, 'hero');
         return (
           <a
             href={`/blog/${post.data.slug}/`}
-            class:list={[
-              "group relative flex flex-col overflow-hidden rounded-3xl border border-ink/10 bg-white shadow-card transition-shadow hover:border-brand/30 hover:shadow-xl",
-              i === 0 ? "md:grid md:grid-cols-5" : "",
-            ]}
+            class="group flex items-center gap-4 rounded-2xl border border-ink/10 bg-white p-4 shadow-card transition-all hover:border-brand/30 hover:shadow-xl"
           >
-            <div class:list={[
-              "relative bg-brand-soft",
-              i === 0 ? "aspect-[4/3] md:col-span-2 md:aspect-auto" : "aspect-[4/3]",
-            ]}>
+            <div class="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-brand-soft sm:h-24 sm:w-28">
               {img ? (
-                <img
-                  src={img.file}
+                <Image
+                  src={img.src}
                   alt={img.alt}
-                  class="h-full w-full object-cover"
+                  widths={[160, 240, 320]}
+                  sizes="(min-width: 640px) 112px, 80px"
+                  loading={i === 0 ? 'eager' : 'lazy'}
+                  fetchpriority={i === 0 ? 'high' : 'auto'}
+                  class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
               ) : (
-                <div class="flex h-full items-center justify-center">
-                  <svg width="80" height="80" viewBox="0 0 120 120" fill="none">
+                <div class="flex h-full items-center justify-center" aria-hidden="true">
+                  <svg width="40" height="40" viewBox="0 0 120 120" fill="none">
                     <circle cx="60" cy="60" r="44" stroke="#0B0B0F" stroke-width="3" />
                     <path d="M60 36v48M36 60h48" stroke="#5B4BFF" stroke-width="3" stroke-linecap="round" />
                   </svg>
                 </div>
               )}
-              {i === 0 && (
-                <div class="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full bg-ink px-3 py-1.5 text-xs font-semibold text-paper">
-                  Featured
-                </div>
-              )}
             </div>
-            <div class:list={[
-              "p-7",
-              i === 0 ? "md:col-span-3 md:p-10" : "",
-            ]}>
-              <div class="flex items-center gap-3 text-xs text-ink/60">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-ink/60">
                 <span>{formatDate(post.data.publishedAt)}</span>
-                <span>·</span>
+                <span aria-hidden="true">·</span>
                 <span>{post.data.readingMinutes} min read</span>
-                <span>·</span>
-                <span>{post.data.author.name}</span>
               </div>
-              <h2 class:list={[
-                "mt-3 font-display font-bold leading-tight tracking-tight",
-                i === 0 ? "text-2xl md:text-4xl" : "text-xl",
-              ]}>
+              <h2 class="mt-1 font-display text-base font-bold leading-tight tracking-tight text-ink line-clamp-2 sm:text-lg">
                 {post.data.title}
               </h2>
-              <p class:list={[
-                "mt-3 text-ink/75",
-                i === 0 ? "max-w-xl text-base" : "text-sm line-clamp-2",
-              ]}>
-                {post.data.description}
-              </p>
-              <div class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-brand">
-                Read the full guide
-                <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden>
-                  <path d="M3 7h8m-3-4 4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </div>
+              <p class="mt-1 line-clamp-1 text-sm text-ink/65">{post.data.description}</p>
+            </div>
+            <div class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand-soft text-brand transition-colors group-hover:bg-brand group-hover:text-white">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M3 7h8m-3-4 4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
             </div>
           </a>
         );
       })}
     </div>
 
-    {/* Empty state */}
-    <div class="mx-auto mt-12 max-w-xl rounded-2xl border border-dashed border-ink/15 bg-white/50 p-8 text-center">
-      <div class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-brand-soft text-brand">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden>
+    <div class="mx-auto mt-8 flex max-w-5xl flex-col items-center gap-3 rounded-2xl border border-dashed border-ink/15 bg-white/50 p-5 text-center sm:flex-row sm:text-left">
+      <div class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-brand-soft text-brand" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M4 6h16M4 12h10M4 18h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
         </svg>
       </div>
-      <div class="mt-4 font-display text-lg font-bold tracking-tight">More guides on the way.</div>
-      <p class="mt-2 text-sm text-ink/60">
-        Writing the next one between jobs. If there's a plumbing question you want answered honestly,
-        email <a href="mailto:hello@plumbingco.com.au" class="font-semibold text-brand hover:underline">hello@plumbingco.com.au</a> and I'll put it on the list.
+      <p class="text-sm text-ink/60">
+        <span class="font-display font-bold tracking-tight text-ink">More guides on the way.</span>{' '}
+        Writing the next one between jobs. Got a plumbing question you want answered honestly? Email{' '}
+        <a href={`mailto:${business.email}`} class="font-semibold text-brand hover:underline">{business.email}</a>{' '}
+        and I'll put it on the list.
       </p>
     </div>
   </section>

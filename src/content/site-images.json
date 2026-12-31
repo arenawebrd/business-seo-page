@@ -1,0 +1,74 @@
+{
+  "home-plumber": {
+    "alt": "Close-up of a plumber fitting a pipe with specialised tools",
+    "photographer": "Sergei Starostin",
+    "photographerUrl": "https://www.pexels.com/@sejio402",
+    "pexelsUrl": "https://www.pexels.com/photo/professional-plumber-installing-a-radiator-pipe-29226620/",
+    "width": 6000,
+    "height": 4000
+  },
+  "about-van": {
+    "alt": "White service van with a ladder on the roof rack",
+    "photographer": "Sonny Sixteen",
+    "photographerUrl": "https://www.pexels.com/@sonny",
+    "pexelsUrl": "https://www.pexels.com/photo/a-ladder-on-a-white-van-4496282/",
+    "width": 4913,
+    "height": 3071
+  },
+  "locations-hero": {
+    "alt": "Aerial view of a Melbourne suburb with houses and streets",
+    "photographer": "Nenyasha Manzvera",
+    "photographerUrl": "https://www.pexels.com/@nenmanz",
+    "pexelsUrl": "https://www.pexels.com/photo/aerial-shot-of-a-suburban-area-14650435/",
+    "width": 4032,
+    "height": 3024
+  },
+  "service-blocked-drain": {
+    "alt": "Close-up of a chrome sink drain with water droplets",
+    "photographer": "icon0 com",
+    "photographerUrl": "https://www.pexels.com/@icon0",
+    "pexelsUrl": "https://www.pexels.com/photo/stainless-steel-sink-drainage-220612/",
+    "width": 3264,
+    "height": 2448
+  },
+  "service-burst-pipes": {
+    "alt": "Leaking pipe with water dripping outdoors",
+    "photographer": "eberhard grossgasteiger",
+    "photographerUrl": "https://www.pexels.com/@eberhardgross",
+    "pexelsUrl": "https://www.pexels.com/photo/rusted-metal-leaking-pipe-above-grassy-meadow-4406597/",
+    "width": 5472,
+    "height": 3648
+  },
+  "service-hot-water": {
+    "alt": "Plumber's hands installing steel pipework indoors",
+    "photographer": "Anıl Karakaya",
+    "photographerUrl": "https://www.pexels.com/@anilkarakaya",
+    "pexelsUrl": "https://www.pexels.com/photo/plumber-installs-pipe-fittings-6419128/",
+    "width": 6000,
+    "height": 4000
+  },
+  "service-leaking-taps": {
+    "alt": "Modern chrome tap with a dripping water droplet",
+    "photographer": "Zulfugar Karimov",
+    "photographerUrl": "https://www.pexels.com/@zulfugarkarimov",
+    "pexelsUrl": "https://www.pexels.com/photo/close-up-of-water-faucet-dripping-in-bathroom-34295406/",
+    "width": 6000,
+    "height": 4000
+  },
+  "service-low-water-pressure": {
+    "alt": "Pressure gauge attached to water pipes",
+    "photographer": "Kamil Čičila",
+    "photographerUrl": "https://www.pexels.com/@cicosvk",
+    "pexelsUrl": "https://www.pexels.com/photo/industrial-pressure-gauge-and-piping-system-39353208/",
+    "width": 4064,
+    "height": 3056
+  },
+  "service-toilet-repair": {
+    "alt": "Tradesperson inspecting a bathroom for maintenance",
+    "photographer": "Kathleen Austin Kuhn",
+    "photographerUrl": "https://www.pexels.com/@kathleen-austin-kuhn-2152973960",
+    "pexelsUrl": "https://www.pexels.com/photo/senior-man-conducting-bathroom-inspection-with-device-32497162/",
+    "width": 5472,
+    "height": 3648
+  }
+}

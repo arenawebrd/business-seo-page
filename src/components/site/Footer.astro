@@ -1,11 +1,37 @@
 ---
+import { getCollection } from 'astro:content';
 import Logo from './Logo.astro';
 import { business } from '../../data/business';
+import { locations } from '../../data/locations';
+
+const services = [...(await getCollection('services'))].sort((a, b) =>
+  a.data.title.localeCompare(b.data.title),
+);
 ---
 
 <footer class="mt-24 border-t border-ink/10 bg-ink text-paper">
-  <div class="container-x grid grid-cols-2 gap-10 py-16 md:grid-cols-4">
-    <div class="col-span-2">
+  <div class="container-x pt-12 pb-14 md:pt-14 md:pb-16">
+    {/* Locations — full-width horizontal strip before the columns */}
+    <div class="border-b border-paper/10 pb-8">
+      <div class="text-xs font-semibold uppercase tracking-[0.18em] text-paper/60">Locations</div>
+      <ul class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-paper/80">
+        {locations.map((loc) => (
+          <li>
+            <a href={`/locations/${loc.slug}/`} class="hover:text-brand">
+              {loc.suburb}
+            </a>
+          </li>
+        ))}
+        <li>
+          <a href="/locations/" class="font-semibold text-paper hover:text-brand">
+            All service areas →
+          </a>
+        </li>
+      </ul>
+    </div>
+
+    <div class="grid grid-cols-2 gap-10 pt-10 md:grid-cols-12">
+      <div class="col-span-2 md:col-span-6">
       <div class="text-paper">
         <Logo light />
       </div>
@@ -13,14 +39,12 @@ import { business } from '../../data/business';
         {business.description}
       </p>
       <p class="mt-5 text-xs text-paper/50">
-        Licence {business.licenseNumber} · ABN 12 345 678 910
+        Licence {business.licenseNumber} · ABN {business.abn}
       </p>
     </div>
 
-    <div>
-      <div class="text-xs font-semibold uppercase tracking-[0.18em] text-paper/60">
-        Visit
-      </div>
+    <div class="md:col-span-3">
+      <div class="text-xs font-semibold uppercase tracking-[0.18em] text-paper/60">Visit</div>
       <p class="mt-4 text-sm leading-relaxed text-paper/80">
         {business.address.street}<br />
         {business.address.suburb} {business.address.state} {business.address.postcode}
@@ -33,17 +57,23 @@ import { business } from '../../data/business';
       </a>
     </div>
 
-    <div>
-      <div class="text-xs font-semibold uppercase tracking-[0.18em] text-paper/60">
-        Demo versions
-      </div>
+    <div class="md:col-span-3">
+      <div class="text-xs font-semibold uppercase tracking-[0.18em] text-paper/60">Services</div>
       <ul class="mt-4 space-y-2 text-sm text-paper/80">
-        <li><a href="/services/" class="hover:text-brand">Services</a></li>
-        <li><a href="/blog/" class="hover:text-brand">Blog</a></li>
-        <li><a href="/v4/" class="hover:text-brand">Toilet repair — Baldwin Park</a></li>
-        <li><a href="/v5/" class="hover:text-brand">Running toilet guide</a></li>
+        {services.map((service) => (
+          <li>
+            <a href={`/services/${service.data.slug}/`} class="hover:text-brand">
+              {service.data.title}
+            </a>
+          </li>
+        ))}
+        <li>
+          <a href="/blog/" class="hover:text-brand">Plumbing guides</a>
+        </li>
       </ul>
     </div>
+
+  </div>
   </div>
 
   <div class="border-t border-paper/10">

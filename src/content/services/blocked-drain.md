@@ -49,5 +49,3 @@ testimonials:
     author: "Mark T."
     suburb: "South Yarra"
 ---
-
-Blocked drain content — same as original project. The body contains the full service page content.

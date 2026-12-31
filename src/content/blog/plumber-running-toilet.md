@@ -76,6 +76,10 @@ faqs:
     a: "DIY: $20–$60 for parts. Plumber call-out with a flat price like ours: $149 for a flapper, $189 for a fill valve, $249 for a tank-to-bowl gasket. Always get the price before the work starts — never agree to 'we'll see'."
   - q: "Will a running toilet eventually stop on its own?"
     a: "No. The flapper isn't going to un-warp, and fill valves don't self-repair. If it's running now, it'll keep running until someone does something. Possibly forever — which, at Melbourne water rates, would make for an impressive bill."
+  - q: "Is a running toilet an emergency?"
+    a: "Not usually. Unless it's overflowing onto the floor, it's fine to leave overnight. Shut the isolation valve behind the toilet to stop the water in the meantime. The toilet will live. Probably."
+closingNote: "If you've done the food-dye test, swapped the flapper, said a few words you'd like to take back, and it's still running — give us a call on (03) 9041 8200 and describe what you're seeing. We'll tell you honestly whether a second part is worth buying or whether it's worth us coming out. Same-day if you ring before 2pm, across Prahran, South Yarra, St Kilda, Windsor, Toorak, Armadale, Malvern, Caulfield, Elwood, and Brighton.\n\nAnd if you've read this far, congratulations. You now know more about the internal workings of a toilet than 98% of adults. Wear that knowledge with dignity. Maybe not at parties. But certainly at home."
+
 ---
 
 Your toilet has been hissing for longer than most celebrity marriages. It's 11pm, you're googling "plumber for running toilet" instead of sleeping, and you're starting to take the sound personally. Good news: you're probably not calling anyone tonight.
@@ -255,38 +259,3 @@ Because water bills come quarterly, we don't feel the drip in real time. Here's 
 | 12 months | $240–$1,080 |
 
 A $20 flapper costs less than most people spend on coffee in a week. The math should be unambiguous. It usually isn't, because we only see the bill every three months and by then we've mentally amortised it. If you've been ignoring it "until you have time" — today is worth about $3. Tomorrow, $3. This will continue until one of you cracks.
-
-## Frequently asked
-
-**What's the most common cause of a constantly running toilet?**
-A worn flapper — the rubber seal at the bottom of the tank. It's the cause about 80% of the time. The food-dye test confirms it in 15 minutes.
-
-**Can I fix a running toilet without turning off the water?**
-Technically, yes, for some adjustments (like bending a float arm). For anything involving removing parts — the flapper, the fill valve, the chain — shut the isolation valve off first. Trying to do it with the water on is the plumbing equivalent of changing a tyre while the car's moving.
-
-**What are the signs of a worn toilet flapper?**
-Constant or intermittent trickle into the bowl, brown mineral build-up on the rubber, warping or cracking, the bowl turning coloured in the food-dye test. Also: it's more than five years old and you've never replaced it. Rubber is a consumable. Treat it like one.
-
-**What happens if you don't fix a running toilet?**
-Your water bill goes up by $20–$90/month. Over a year that's $240–$1,080. Eventually the component fails completely and you're replacing more than just the flapper. Also — and this is the one nobody mentions — the constant trickle can cause mineral staining in the bowl that's nearly impossible to clean off once it sets.
-
-**Can I fix a running toilet myself?**
-Yes, nine times out of ten. A flapper swap is 30 minutes of work and $20 of parts. If you're comfortable holding a screwdriver and putting your hand in clean cistern water, you can do this. If either of those sounds bad, call someone.
-
-**Will a running toilet eventually stop on its own?**
-No. The flapper isn't going to un-warp, and fill valves don't self-repair. If it's running now, it'll keep running until someone does something. Possibly forever — which, at Melbourne water rates, would make for an impressive bill.
-
-**How much water does a running toilet waste?**
-200–750 litres per day depending on severity. On Melbourne rates, $20–$90 per month on your bill. A moderate leak over a year is enough to fill four above-ground pools.
-
-**How much does it cost to fix a running toilet?**
-DIY: $20–$60 for parts. Plumber call-out (flat price, like ours): $149–$249 depending on whether it's a flapper, fill valve, or gasket. Emergency after-hours is more. Always get the price before the work starts.
-
-**Is a running toilet an emergency?**
-Not usually. Unless it's overflowing onto the floor, it's fine to leave overnight. Shut the isolation valve behind the toilet to stop the water in the meantime. The toilet will live. Probably.
-
-## Still stuck? Give us a call
-
-If you've done the food-dye test, swapped the flapper, said a few words you'd like to take back, and it's still running — give us a call on (03) 9041 8200 and describe what you're seeing. We'll tell you honestly whether a second part is worth buying or whether it's worth us coming out. Same-day if you ring before 2pm, across Prahran, South Yarra, St Kilda, Windsor, Toorak, Armadale, Malvern, Caulfield, Elwood, and Brighton.
-
-And if you've read this far, congratulations. You now know more about the internal workings of a toilet than 98% of adults. Wear that knowledge with dignity. Maybe not at parties. But certainly at home.

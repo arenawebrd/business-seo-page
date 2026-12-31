@@ -1,5 +1,8 @@
 ---
 import { business } from '../../data/business';
+import { siteUrl } from '../../lib/site';
+
+const site = siteUrl(Astro.site);
 
 const data = {
   '@context': 'https://schema.org',
@@ -7,10 +10,16 @@ const data = {
   name: business.name,
   legalName: business.legalName,
   description: business.description,
-  url: business.siteUrl,
+  url: site,
   telephone: business.phoneE164,
   email: business.email,
   priceRange: '$$',
+  geo: {
+    '@type': 'GeoCoordinates',
+    latitude: business.geo.lat,
+    longitude: business.geo.lng,
+  },
+  hasMap: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(business.address.formatted)}`,
   address: {
     '@type': 'PostalAddress',
     streetAddress: business.address.street,
@@ -28,20 +37,14 @@ const data = {
     ratingValue: business.review.rating,
     reviewCount: business.review.count,
   },
-  openingHoursSpecification: [
-    {
+  openingHoursSpecification: business.hours
+    .filter((h) => h.close)
+    .map((h) => ({
       '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
-      opens: '07:00',
-      closes: '18:00',
-    },
-    {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: 'Saturday',
-      opens: '08:00',
-      closes: '16:00',
-    },
-  ],
+      dayOfWeek: h.day,
+      opens: h.open,
+      closes: h.close,
+    })),
 };
 ---
 

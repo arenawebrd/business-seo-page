@@ -1,0 +1,427 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import { business } from '../data/business';
+import { locations } from '../data/locations';
+import { getServiceImage } from '../lib/site-images';
+import { getBlogImage } from '../lib/images';
+import { formatDate } from '../lib/utils';
+import { hqPin, branchPins, suburbPins } from '../lib/maps';
+import SiteImage from '../components/site/SiteImage.astro';
+import ServiceMap from '../components/site/ServiceMap.astro';
+import FinalCta from '../components/home/FinalCta.astro';
+
+const services = [...(await getCollection('services'))].sort((a, b) =>
+  a.data.title.localeCompare(b.data.title),
+);
+
+const posts = [...(await getCollection('blog'))]
+  .filter((post) => !/-v[23]$/.test(post.data.slug))
+  .sort((a, b) => new Date(b.data.publishedAt).getTime() - new Date(a.data.publishedAt).getTime())
+  .slice(0, 3);
+
+const steps = [
+  {
+    n: '01',
+    title: 'Tell us what’s going wrong',
+    body: "Call or fill in the form. We triage on the phone and tell you honestly if it's a DIY fix before sending anyone.",
+  },
+  {
+    n: '02',
+    title: 'Flat price, approved first',
+    body: "Once we've seen the job you get a written, all-in price. Approve it and we start. Decline and we leave — no call-out fee.",
+  },
+  {
+    n: '03',
+    title: 'Fixed, cleaned, warranted',
+    body: 'Most jobs finished same day. Drop sheets down, mess gone, and a 12-month workmanship warranty in writing.',
+  },
+];
+
+const faqs = [
+  {
+    q: 'Can you come today?',
+    a: 'Most days, yes. Ring before 2pm and most inner-south jobs are attended the same day — we give you an honest ETA on the phone.',
+  },
+  {
+    q: 'How does your pricing work?',
+    a: 'Flat, all-in prices quoted before work starts. Parts and labour included, no call-out fee if we can’t help, and no surprises at the end.',
+  },
+  {
+    q: 'Are you licensed and insured?',
+    a: `Yes. Licence ${business.licenseNumber}, fully insured, and every job comes with a 12-month workmanship warranty.`,
+  },
+  {
+    q: 'Which areas do you cover?',
+    a: `We cover ${business.region}: ${business.serviceAreas.join(', ')}. Outside that? Call us — we might still be able to help.`,
+  },
+];
+
+const faqJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((faq) => ({
+    '@type': 'Question',
+    name: faq.q,
+    acceptedAnswer: { '@type': 'Answer', text: faq.a },
+  })),
+};
+---
+
+<BaseLayout
+  title={`${business.name} — ${business.tagline}`}
+  description={business.description}
+  canonical="/home-v3/"
+  noindex
+>
+  <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
+
+  {/* Hero — editorial + service picker */}
+  <section class="relative flex min-h-svh items-center overflow-hidden">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10">
+      <div
+        class="absolute inset-0 bg-[radial-gradient(620px_380px_at_10%_0%,rgba(255,226,122,0.45),transparent_65%),radial-gradient(680px_420px_at_92%_18%,rgba(91,75,255,0.14),transparent_62%)]"
+      />
+      <div
+        class="absolute inset-0 opacity-[0.35] [background-image:radial-gradient(rgba(11,11,15,0.12)_1px,transparent_1px)] [background-size:22px_22px]"
+      />
+    </div>
+
+    <div class="container-x w-full pt-12 pb-16 md:pt-14 md:pb-20">
+      <div class="grid items-center gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-7">
+          <div class="inline-flex items-center gap-2 rounded-full border border-ink/10 bg-white px-3.5 py-1.5 text-xs font-medium text-ink/70 shadow-sm">
+            <span class="relative flex h-2 w-2">
+              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70"></span>
+              <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500"></span>
+            </span>
+            Available today in {business.region}
+          </div>
+
+          <h1 class="mt-6 font-display text-[3rem] font-bold leading-[0.95] tracking-tightest text-ink sm:text-7xl md:text-[5.2rem]">
+            One call.<br />
+            Problem{' '}
+            <span class="relative inline-block text-brand">
+              gone.
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 220 18"
+                preserveAspectRatio="none"
+                class="absolute -bottom-2 left-0 h-4 w-full text-accent md:-bottom-3 md:h-5"
+              >
+                <path
+                  d="M4 12C48 4 112 4 216 9"
+                  stroke="currentColor"
+                  stroke-width="7"
+                  stroke-linecap="round"
+                  fill="none"
+                />
+              </svg>
+            </span>
+          </h1>
+
+          <p class="mt-8 max-w-lg text-base leading-relaxed text-ink/70 md:text-lg">
+            Licensed plumbers serving {business.region} since {business.founded}. Flat pricing
+            before we start, no call-out fee, and we clean up before we leave.
+          </p>
+
+          <div class="mt-8 flex flex-wrap items-center gap-3">
+            <a href={`tel:${business.phoneE164}`} class="btn-brand px-6 py-3.5 text-base">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path
+                  d="M3 4a1 1 0 0 1 1-1h2l1 3-1.5 1A8 8 0 0 0 9 12l1-1.5 3 1v2a1 1 0 0 1-1 1A10 10 0 0 1 3 4Z"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linejoin="round"
+                />
+              </svg>
+              Call {business.phone}
+            </a>
+            <a href="/services/" class="btn-primary px-6 py-3.5 text-base">
+              All services &amp; prices
+            </a>
+          </div>
+
+          <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink/60">
+            <span class="inline-flex items-center gap-1.5">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8l3 3 7-7" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              Licence {business.licenseNumber}
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8l3 3 7-7" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              {business.review.rating}★ from {business.review.count} Google reviews
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <path d="M3 8l3 3 7-7" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              No call-out fee
+            </span>
+          </div>
+        </div>
+
+        {/* Service picker */}
+        <div class="lg:col-span-5">
+          <div class="rounded-3xl border border-ink/10 bg-white p-4 shadow-card md:p-5">
+            <div class="flex items-center justify-between px-2 pb-3">
+              <div class="text-xs font-semibold uppercase tracking-[0.16em] text-ink/55">
+                What’s going wrong?
+              </div>
+              <span class="text-[11px] text-ink/45">Flat prices</span>
+            </div>
+            <ul class="space-y-1.5">
+              {services.map((service) => {
+                const s = service.data;
+                const img = getServiceImage(s.slug);
+                return (
+                  <li>
+                    <a
+                      href={`/services/${s.slug}/`}
+                      class="group flex items-center gap-3 rounded-xl p-2 transition-colors hover:bg-brand-soft/60"
+                    >
+                      {img && (
+                        <div class="h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-brand-soft">
+                          <SiteImage
+                            image={img}
+                            class="h-full"
+                            imgClass="h-full w-full object-cover"
+                            widths={[96, 160]}
+                            sizes="44px"
+                          />
+                        </div>
+                      )}
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                          <span class="font-display text-sm font-bold leading-tight text-ink">
+                            {s.title}
+                          </span>
+                          {s.emergency && (
+                            <span class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700">
+                              24/7
+                            </span>
+                          )}
+                        </div>
+                        <div class="text-xs text-ink/55">
+                          From {s.priceFrom} · {s.tagline}
+                        </div>
+                      </div>
+                      <span class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink/5 text-ink/60 transition-colors group-hover:bg-brand group-hover:text-white">
+                        <svg width="11" height="11" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                          <path d="M3 7h8m-3-4 4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                      </span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      {/* Stats bar */}
+      <dl class="mt-12 grid grid-cols-2 gap-y-6 rounded-2xl border border-ink/10 bg-white/75 p-5 backdrop-blur md:mt-16 md:grid-cols-4 md:gap-0 md:divide-x md:divide-ink/10 md:p-6">
+        <div class="md:px-6">
+          <dt class="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/50">Founded</dt>
+          <dd class="mt-1 font-display text-2xl font-bold tracking-tight text-ink md:text-3xl">{business.founded}</dd>
+        </div>
+        <div class="md:px-6">
+          <dt class="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/50">Jobs completed</dt>
+          <dd class="mt-1 font-display text-2xl font-bold tracking-tight text-ink md:text-3xl">
+            {business.jobsCompleted.toLocaleString()}+
+          </dd>
+        </div>
+        <div class="md:px-6">
+          <dt class="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/50">Google rating</dt>
+          <dd class="mt-1 font-display text-2xl font-bold tracking-tight text-ink md:text-3xl">
+            {business.review.rating}★
+          </dd>
+        </div>
+        <div class="md:px-6">
+          <dt class="text-[11px] font-semibold uppercase tracking-[0.18em] text-ink/50">Call-out fee</dt>
+          <dd class="mt-1 font-display text-2xl font-bold tracking-tight text-ink md:text-3xl">None</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  {/* Process */}
+  <section class="container-x mt-16 md:mt-24">
+    <div class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <div class="eyebrow">How it works</div>
+        <h2 class="mt-3 font-display text-3xl font-bold leading-[1.05] tracking-tightest text-ink md:text-4xl">
+          From call to clean-up in three steps.
+        </h2>
+      </div>
+      <a href="/about/" class="inline-flex items-center gap-2 text-sm font-semibold text-brand hover:underline">
+        More about us
+        <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <path d="M3 7h8m-3-4 4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </a>
+    </div>
+
+    <ol class="mt-8 grid gap-4 md:grid-cols-3">
+      {steps.map((step) => (
+        <li class="relative rounded-2xl border border-ink/10 bg-white p-6 shadow-card">
+          <div class="font-display text-4xl font-bold leading-none tracking-tightest text-brand/25">
+            {step.n}
+          </div>
+          <div class="mt-4 font-display text-xl font-bold leading-tight tracking-tight text-ink">
+            {step.title}
+          </div>
+          <p class="mt-2 text-sm leading-relaxed text-ink/65">{step.body}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  {/* Coverage — dark band with map */}
+  <section class="container-x mt-20 md:mt-28">
+    <div class="overflow-hidden rounded-3xl bg-ink p-8 text-paper md:p-12">
+      <div class="grid gap-8 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-5">
+          <div class="text-xs font-semibold uppercase tracking-[0.18em] text-paper/50">Coverage</div>
+          <h2 class="mt-3 font-display text-3xl font-bold leading-[1.05] tracking-tightest text-paper md:text-4xl">
+            Based in {business.address.suburb}.<br />
+            <span class="text-brand">On the road across {business.region}.</span>
+          </h2>
+          <p class="mt-4 max-w-md text-paper/70">
+            Our service radius stays tight so our vans are never more than 20 minutes away.
+            That’s how same-day actually works.
+          </p>
+
+          <ul class="mt-6 grid grid-cols-2 gap-x-5 gap-y-2 text-sm text-paper/80">
+            {locations.map((loc) => (
+              <li>
+                <a
+                  href={`/locations/${loc.slug}/`}
+                  class="inline-flex items-center gap-1.5 hover:text-brand"
+                >
+                  <span class="text-paper/35">→</span>
+                  {loc.suburb}
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <a href="/locations/" class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-accent hover:underline">
+            All service areas
+            <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M3 7h8m-3-4 4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+        </div>
+
+        <div class="lg:col-span-7">
+          <ServiceMap
+            title={`Map of ${business.name}'s service area around ${business.address.suburb}`}
+            pins={[hqPin(), ...branchPins(), ...suburbPins(locations)]}
+            radiusKm={business.serviceArea.radiusKm}
+            polygon={business.serviceArea.polygon}
+            class="border-white/10 shadow-none"
+            heightClass="h-[300px] md:h-[360px]"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {/* Guides + FAQ */}
+  <section class="container-x mt-20 md:mt-28">
+    <div class="grid gap-10 lg:grid-cols-2 lg:gap-14">
+      <div>
+        <div class="flex items-end justify-between gap-4">
+          <div>
+            <div class="eyebrow">From the blog</div>
+            <h2 class="mt-3 font-display text-3xl font-bold leading-[1.05] tracking-tightest text-ink md:text-4xl">
+              Advice, plainly written.
+            </h2>
+          </div>
+          <a href="/blog/" class="shrink-0 inline-flex items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
+            All guides
+            <svg width="13" height="13" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+              <path d="M3 7h8m-3-4 4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </a>
+        </div>
+
+        <div class="mt-6 space-y-3">
+          {posts.map((post) => {
+            const img = getBlogImage(post.data.slug, 'hero');
+            return (
+              <a
+                href={`/blog/${post.data.slug}/`}
+                class="group flex items-center gap-4 rounded-2xl border border-ink/10 bg-white p-3.5 shadow-card transition-all hover:border-brand/30 hover:shadow-xl"
+              >
+                <div class="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-brand-soft">
+                  {img ? (
+                    <Image
+                      src={img.src}
+                      alt={img.alt}
+                      widths={[128, 192]}
+                      sizes="64px"
+                      loading="lazy"
+                      class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div class="flex h-full items-center justify-center" aria-hidden="true">
+                      <svg width="28" height="28" viewBox="0 0 120 120" fill="none">
+                        <circle cx="60" cy="60" r="44" stroke="#0B0B0F" stroke-width="3" />
+                        <path d="M60 36v48M36 60h48" stroke="#5B4BFF" stroke-width="3" stroke-linecap="round" />
+                      </svg>
+                    </div>
+                  )}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="text-[11px] text-ink/55">
+                    {formatDate(post.data.publishedAt)} · {post.data.readingMinutes} min read
+                  </div>
+                  <h3 class="mt-0.5 font-display text-base font-bold leading-tight tracking-tight text-ink line-clamp-2">
+                    {post.data.title}
+                  </h3>
+                </div>
+                <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-soft text-brand transition-colors group-hover:bg-brand group-hover:text-white">
+                  <svg width="12" height="12" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                    <path d="M3 7h8m-3-4 4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+
+      <div>
+        <div class="eyebrow">Quick answers</div>
+        <h2 class="mt-3 font-display text-3xl font-bold leading-[1.05] tracking-tightest text-ink md:text-4xl">
+          Before you call.
+        </h2>
+
+        <div class="mt-6 divide-y divide-ink/10 rounded-2xl border border-ink/10 bg-white shadow-card">
+          {faqs.map((faq) => (
+            <details class="group p-5">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-base font-bold tracking-tight text-ink [&::-webkit-details-marker]:hidden">
+                {faq.q}
+                <span class="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand-soft text-brand transition-transform duration-200 group-open:rotate-45">
+                  <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                    <path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                  </svg>
+                </span>
+              </summary>
+              <p class="mt-3 text-sm leading-relaxed text-ink/70">{faq.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <FinalCta />
+</BaseLayout>

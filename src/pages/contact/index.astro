@@ -1,11 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { business } from '../../data/business';
+import { hqPin, branchPins } from '../../lib/maps';
+import ServiceMap from '../../components/site/ServiceMap.astro';
 ---
 
 <BaseLayout
-  title="Contact us — Plumbing Co"
-  description="Contact Plumbing Co — licensed plumbers in Prahran, Melbourne. Call (03) 9041 8200, email hello@plumbingco.com.au, or fill in the form."
+  title={`Contact us — ${business.name}`}
+  description={`Contact ${business.name} — licensed plumbers in ${business.address.suburb}, ${business.city}. Call ${business.phone}, email ${business.email}, or fill in the form.`}
   canonical="/contact/"
 >
   <section class="container-x pt-10 pb-20 md:pt-16">
@@ -15,7 +17,7 @@ import { business } from '../../data/business';
         Let's <span class="squiggle">talk.</span>
       </h1>
       <p class="mx-auto mt-4 max-w-xl text-ink/70">
-        Same-day service across Melbourne's inner south. Call now or fill in the form
+        Same-day service across {business.region}. Call now or fill in the form
         and we'll get back to you within the hour.
       </p>
     </header>
@@ -108,13 +110,16 @@ import { business } from '../../data/business';
             type="submit"
             class="mt-6 w-full rounded-full bg-ink px-6 py-3.5 text-sm font-semibold text-paper transition-all hover:bg-brand focus:outline-none focus:ring-2 focus:ring-brand/40 focus:ring-offset-2"
           >
-            Send message
+            Send via your email app
           </button>
           <p class="mt-3 text-center text-xs text-ink/50">
-            Or call us directly at{' '}
+            This is a static site with no server behind the form: submitting opens your email
+            app with everything filled in, and nothing is sent until you press send there.
+            Prefer to talk? Call us directly at{' '}
             <a href={`tel:${business.phoneE164}`} class="font-semibold text-brand hover:underline">
               {business.phone}
             </a>
+            .
           </p>
         </form>
       </div>
@@ -194,12 +199,27 @@ import { business } from '../../data/business';
         </div>
       </div>
     </div>
+
+    {/* Map */}
+    <section class="mx-auto mt-16 max-w-5xl">
+      <div class="mb-6 text-center">
+        <div class="eyebrow">Find us</div>
+        <h2 class="mt-3 font-display text-2xl font-bold tracking-tightest text-ink md:text-3xl">
+          Based in {business.address.suburb}, {business.address.state}.
+        </h2>
+      </div>
+      <ServiceMap
+        title={`Map showing the ${business.name} office in ${business.address.suburb}`}
+        pins={[hqPin(), ...branchPins()]}
+        label={`${business.name} — ${business.address.suburb}`}
+      />
+    </section>
   </section>
 </BaseLayout>
 
 <script>
   const form = document.getElementById('contact-form') as HTMLFormElement;
-  const emailBtn = form?.dataset.email || 'hello@plumbingco.com.au';
+  const emailBtn = form?.dataset.email || '';
   form?.addEventListener('submit', (e) => {
     e.preventDefault();
     const fd = new FormData(form);
@@ -209,7 +229,7 @@ import { business } from '../../data/business';
     const suburb = fd.get('suburb') || '';
     const message = fd.get('message') || '';
 
-    const subject = encodeURIComponent(`Plumbing enquiry from ${name}`);
+    const subject = encodeURIComponent(`Website enquiry from ${name}`);
     const body = encodeURIComponent(
       `Name: ${name}\nEmail: ${email}\nPhone: ${phone}\nSuburb: ${suburb}\n\nMessage:\n${message}`
     );

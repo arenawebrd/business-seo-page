@@ -8,9 +8,11 @@ import ServiceAreas from '../components/home/ServiceAreas.astro';
 import FinalCta from '../components/home/FinalCta.astro';
 ---
 
-<BaseLayout>
+<BaseLayout transparentHeader>
   <Hero />
-  <FeatureGrid />
+  <div class="mt-8 md:mt-12">
+    <FeatureGrid />
+  </div>
   <HowItWorks />
   <Testimonials />
   <ServiceAreas />

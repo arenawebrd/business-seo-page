@@ -2,25 +2,76 @@
 import Logo from './Logo.astro';
 import { business } from '../../data/business';
 
+interface Props {
+  /** Overlay the dark homepage hero; turns into a frosted bar once scrolled. */
+  overlay?: boolean;
+}
+
+const { overlay = false } = Astro.props;
+
+const homeMenu = [
+  { label: 'Home', href: '/' },
+  { label: 'Home v2', href: '/home-v2/' },
+  { label: 'Home v3', href: '/home-v3/' },
+  { label: 'Home v4', href: '/home-v4/' },
+];
+
 const nav = [
   { label: 'Services', href: '/services/' },
   { label: 'Locations', href: '/locations/' },
   { label: 'Blog', href: '/blog/' },
+  { label: 'About', href: '/about/' },
   { label: 'Contact', href: '/contact/' },
 ];
 ---
 
-<header class="sticky top-0 z-40 border-b border-ink/5 bg-paper/80 backdrop-blur">
+{overlay && (
+  <div id="header-sentinel" aria-hidden="true" class="pointer-events-none absolute left-0 top-0 h-px w-px"></div>
+)}
+
+<header id="site-header" class:list={['site-header', overlay && 'site-header--overlay']}>
   <div class="container-x flex h-16 items-center justify-between gap-4 md:h-20">
     <a href="/" aria-label={`${business.name} home`} class="shrink-0">
-      <Logo />
+      <span class="header-logo-dark"><Logo /></span>
+      <span class="header-logo-light"><Logo light /></span>
     </a>
 
-    <nav aria-label="Primary" class="hidden items-center gap-1 md:flex">
+    <nav aria-label="Primary" class="hidden items-center gap-0.5 lg:flex">
+      <div class="nav-home relative">
+        <a
+          href="/"
+          class="header-link inline-flex items-center gap-1 rounded-full px-3 py-2 text-sm font-medium transition-colors xl:px-4"
+        >
+          Home
+          <svg
+            width="10"
+            height="10"
+            viewBox="0 0 10 10"
+            fill="none"
+            aria-hidden="true"
+            class="nav-home-chevron transition-transform duration-200"
+          >
+            <path d="M2 3.5 5 6.5 8 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </a>
+        <div class="nav-home-menu absolute left-0 top-full z-50 pt-2">
+          <div class="min-w-44 rounded-2xl border border-ink/10 bg-white p-1.5 text-ink shadow-xl">
+            {homeMenu.map((item) => (
+              <a
+                href={item.href}
+                class="block rounded-xl px-3.5 py-2 text-sm font-medium text-ink/80 transition-colors hover:bg-ink/5 hover:text-ink"
+              >
+                {item.label}
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+
       {nav.map((item) => (
         <a
           href={item.href}
-          class="rounded-full px-4 py-2 text-sm font-medium text-ink/75 transition-colors hover:bg-ink/5 hover:text-ink"
+          class="header-link rounded-full px-3 py-2 text-sm font-medium transition-colors xl:px-4"
         >
           {item.label}
         </a>
@@ -30,13 +81,59 @@ const nav = [
     <div class="flex items-center gap-2">
       <a
         href={`tel:${business.phoneE164}`}
-        class="hidden text-sm font-semibold text-ink/80 hover:text-ink lg:inline"
+        class="header-phone hidden text-sm font-semibold transition-colors lg:inline"
       >
         {business.phone}
       </a>
-      <a href={`tel:${business.phoneE164}`} class="btn-brand">
-        Call now
-      </a>
+      <a href={`tel:${business.phoneE164}`} class="header-cta btn-brand">Call now</a>
+      <details class="group relative lg:hidden">
+        <summary
+          class="header-menu grid h-10 w-10 cursor-pointer list-none place-items-center rounded-full transition-colors [&::-webkit-details-marker]:hidden"
+          aria-label="Open menu"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </summary>
+        <nav
+          aria-label="Mobile"
+          class="absolute right-0 top-[calc(100%+0.75rem)] w-52 rounded-2xl border border-ink/10 bg-white p-2 text-ink shadow-xl"
+        >
+          {homeMenu.map((item, i) => (
+            <a
+              href={item.href}
+              class:list={[
+                'block rounded-xl py-2.5 text-sm font-medium transition-colors hover:bg-ink/5 hover:text-ink',
+                i === 0 ? 'px-4 text-ink/80' : 'pl-8 pr-4 text-ink/60',
+              ]}
+            >
+              {i === 0 ? item.label : `↳ ${item.label}`}
+            </a>
+          ))}
+          {nav.map((item) => (
+            <a
+              href={item.href}
+              class="block rounded-xl px-4 py-2.5 text-sm font-medium text-ink/80 transition-colors hover:bg-ink/5 hover:text-ink"
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+      </details>
     </div>
   </div>
 </header>
+
+<script>
+  // Toggle the scrolled state for the transparent overlay header.
+  // IntersectionObserver on a 1px sentinel avoids scroll listeners.
+  const header = document.getElementById('site-header');
+  const sentinel = document.getElementById('header-sentinel');
+  if (header && sentinel) {
+    const observer = new IntersectionObserver(
+      ([entry]) => header.classList.toggle('is-scrolled', !entry.isIntersecting),
+      { threshold: 0 },
+    );
+    observer.observe(sentinel);
+  }
+</script>

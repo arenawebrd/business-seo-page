@@ -1,5 +1,6 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
 
 const blog = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/blog' }),
@@ -8,6 +9,8 @@ const blog = defineCollection({
     description: z.string(),
     slug: z.string(),
     publishedAt: z.string(),
+    updatedAt: z.string().optional(),
+    closingNote: z.string().optional(),
     readingMinutes: z.number(),
     primaryKeyword: z.string(),
     keywordCluster: z.array(z.string()),
@@ -19,7 +22,7 @@ const blog = defineCollection({
       bio: z.string(),
     }),
     heroImageAlt: z.string(),
-    images: z.record(z.object({
+    images: z.record(z.string(), z.object({
       query: z.string(),
       alt: z.string(),
     })),

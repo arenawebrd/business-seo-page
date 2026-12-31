@@ -2,10 +2,14 @@
 import Header from '../components/site/Header.astro';
 import Footer from '../components/site/Footer.astro';
 import WhatsApp from '../components/site/WhatsApp.astro';
+import BackToTopButton from '../components/site/BackToTopButton.astro';
 import LocalBusinessJsonLd from '../components/seo/LocalBusinessJsonLd.astro';
 import OrganizationJsonLd from '../components/seo/OrganizationJsonLd.astro';
 import { business } from '../data/business';
+import { siteUrl } from '../lib/site';
 import '../styles/global.css';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/bricolage-grotesque';
 
 interface Props {
   title?: string;
@@ -14,52 +18,61 @@ interface Props {
   ogImage?: string;
   ogType?: string;
   publishedTime?: string;
-  keywords?: string[];
+  modifiedTime?: string;
+  /** Demo routes set this: keeps them out of search results. */
+  noindex?: boolean;
+  /** Homepage: transparent header overlaying the dark hero. */
+  transparentHeader?: boolean;
 }
 
 const {
   title = `${business.name} — ${business.tagline}`,
   description = business.description,
   canonical = '/',
-  ogImage = `${business.siteUrl}/og/default.png`,
   ogType = 'website',
   publishedTime,
-  keywords = [],
+  modifiedTime,
+  noindex = false,
+  transparentHeader = false,
 } = Astro.props;
+
+// Canonical domain lives in astro.config.mjs (SITE_URL env).
+const site = siteUrl(Astro.site);
+const ogImage = Astro.props.ogImage ?? `${site}/og/default.png`;
+const canonicalUrl = new URL(canonical, `${site}/`).toString();
 
 const fullTitle = title.includes(business.name) ? title : `${title} · ${business.name}`;
 ---
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang={business.locale}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
-    <meta name="robots" content="index, follow" />
-    {keywords.length > 0 && <meta name="keywords" content={keywords.join(', ')} />}
-    
-    <link rel="canonical" href={`${business.siteUrl}${canonical}`} />
-    
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
+
+    <link rel="canonical" href={canonicalUrl} />
+
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={`${business.siteUrl}${canonical}`} />
+    <meta property="og:url" content={canonicalUrl} />
     <meta property="og:site_name" content={business.name} />
-    <meta property="og:locale" content="en_AU" />
+    <meta property="og:locale" content={business.ogLocale} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     {publishedTime && <meta property="article:published_time" content={publishedTime} />}
-    
+    {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
+
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
-    
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
     <title>{fullTitle}</title>
   </head>
   <body class="min-h-screen bg-paper text-ink">
@@ -69,12 +82,13 @@ const fullTitle = title.includes(business.name) ? title : `${title} · ${busines
     >
       Skip to content
     </a>
-    <Header />
-    <main id="main">
+    <Header overlay={transparentHeader} />
+    <main id="main" tabindex="-1" class="focus:outline-none">
       <slot />
     </main>
     <Footer />
     <WhatsApp />
+    <BackToTopButton />
     <LocalBusinessJsonLd />
     <OrganizationJsonLd />
   </body>

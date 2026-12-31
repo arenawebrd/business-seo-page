@@ -1,26 +1,43 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { business } from '../../data/business';
+import { getSiteImage } from '../../lib/site-images';
+import SiteImage from '../../components/site/SiteImage.astro';
+
+const yearsTrading = new Date().getFullYear() - business.founded;
+const aboutImage = getSiteImage('about-van');
 ---
 
 <BaseLayout
-  title="About | Plumbing Co"
-  description="About Plumbing Co — licensed plumbers serving Melbourne's inner south since 2009."
+  title={`About | ${business.name}`}
+  description={`About ${business.name} — licensed plumbers serving ${business.region} since ${business.founded}.`}
   canonical="/about/"
 >
   <section class="container-x py-10 md:py-16">
     <div class="mx-auto max-w-3xl">
       <h1 class="font-display text-4xl font-bold tracking-tightest text-ink md:text-5xl">
-        About Plumbing Co
+        About {business.name}
       </h1>
+
+      {aboutImage && (
+        <SiteImage
+          image={aboutImage}
+          class="mt-8"
+          imgClass="aspect-[16/9] w-full rounded-3xl object-cover shadow-card"
+          widths={[640, 960, 1280]}
+          sizes="(min-width: 768px) 768px, 100vw"
+          priority
+          credit
+        />
+      )}
 
       <div class="mt-10 space-y-8 text-ink/70">
         <p class="text-lg">
-          Plumbing Co started in 2009 in a borrowed garage in Windsor. Marco D'Agostino had been a licensed plumber since 2004 and was tired of watching other tradies rip people off on emergency jobs. So he started his own business with one rule: honest pricing, every time.
+          {business.name} started in {business.founded} in a borrowed garage in Windsor. Marco D'Agostino had been a licensed plumber since 2004 and was tired of watching other tradies rip people off on emergency jobs. So he started his own business with one rule: honest pricing, every time.
         </p>
 
         <p>
-          That rule stuck. Seventeen years later, we've completed over {business.jobsCompleted.toLocaleString()} jobs across Melbourne's inner south. We still answer the phone ourselves. We still quote flat, all-in prices before we start. And we still clean up before we leave.
+          That rule stuck. {yearsTrading} years later, we've completed over {business.jobsCompleted.toLocaleString()} jobs across {business.region}. We still answer the phone ourselves. We still quote flat, all-in prices before we start. And we still clean up before we leave.
         </p>
 
         <div class="rounded-2xl border border-ink/10 bg-white p-8 shadow-card">
@@ -81,7 +98,7 @@ import { business } from '../../data/business';
         </h2>
 
         <p>
-          We serve Melbourne's inner south: {business.serviceAreas.join(', ')}. If you're outside these suburbs, give us a call anyway — we might still be able to help.
+          We serve {business.region}: {business.serviceAreas.join(', ')}. If you're outside these suburbs, give us a call anyway — we might still be able to help.
         </p>
 
         <h2 class="font-display text-2xl font-bold tracking-tightest text-ink">

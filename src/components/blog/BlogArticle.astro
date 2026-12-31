@@ -1,0 +1,283 @@
+---
+import { render } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BlogJsonLd from '../seo/BlogJsonLd.astro';
+import TechSeoScorecard from '../seo/TechSeoScorecard.astro';
+import Breadcrumbs from './Breadcrumbs.astro';
+import TableOfContents from './TableOfContents.astro';
+import AuthorCard from './AuthorCard.astro';
+import FAQ from './FAQ.astro';
+import BackToTop from './BackToTop.astro';
+import SectionImage from './SectionImage.astro';
+import { business } from '../../data/business';
+import { getBlogImage } from '../../lib/images';
+import { formatDate, initials } from '../../lib/utils';
+
+export type BlogVariant = 'standard' | 'bare' | 'voiced' | 'onpage' | 'technical';
+
+interface RelatedLink {
+  href: string;
+  label: string;
+  blurb: string;
+}
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+  /** Canonical path of the page rendering this post, e.g. /blog/my-post/ or /v5/ */
+  canonical: string;
+  variant?: BlogVariant;
+  /** Extra contextual links for the "While you're here" block (standard variant). */
+  relatedLinks?: RelatedLink[];
+}
+
+const { post, canonical, variant = 'standard', relatedLinks } = Astro.props;
+const p = post.data;
+const { Content, headings } = await render(post);
+
+const isDemo = variant !== 'standard';
+const showSchema = variant === 'standard' || variant === 'onpage' || variant === 'technical';
+const showToc = showSchema;
+const showFaq = showSchema;
+const showTldr = variant !== 'bare';
+const heroFirst = variant === 'bare' || variant === 'voiced';
+
+const hero = getBlogImage(p.slug, 'hero');
+const faqImage = getBlogImage(p.slug, 'frequently-asked');
+const stillStuckImage = getBlogImage(p.slug, 'still-stuck-give-us-a-call');
+
+const tocItems = [
+  ...headings.filter((h) => h.depth === 2).map((h) => ({ id: h.slug, label: h.text })),
+  ...(showFaq ? [{ id: 'frequently-asked', label: 'Frequently asked' }] : []),
+  ...(showSchema ? [{ id: 'still-stuck', label: 'Still stuck? Call us' }] : []),
+];
+
+const breadcrumbs = [
+  { name: 'Home', url: '/' },
+  { name: 'Blog', url: '/blog/' },
+  { name: p.title, url: canonical },
+];
+
+const demoLinks: RelatedLink[] = [
+  {
+    href: '/v4/',
+    label: 'Toilet repair — flat prices, same-day',
+    blurb: "if you've read this far and decided you're calling us anyway, here's the service page with the pricing table and what's included in the call-out.",
+  },
+  {
+    href: '/v2/',
+    label: 'Low water pressure: what a plumber actually checks',
+    blurb: 'different problem, same philosophy. Unscrew the aerator before booking anyone, is my unsolicited advice.',
+  },
+  {
+    href: variant === 'technical' ? '/v5/' : '/v6/',
+    label: variant === 'technical' ? 'The on-page-SEO version of this post' : 'The technical-SEO version of this post',
+    blurb: variant === 'technical'
+      ? 'same post, without the technical-SEO scorecard at the top. For the completionists.'
+      : 'for the people who care about that sort of thing. Same words, more schema.',
+  },
+];
+
+const internalLinks =
+  variant === 'onpage' || variant === 'technical'
+    ? demoLinks
+    : (relatedLinks ?? [
+        {
+          href: '/services/toilet-repair/',
+          label: 'Toilet repair — flat prices, same-day',
+          blurb: "if you've read this far and decided you're calling us anyway, here's the service page with the pricing table and what's included in the call-out.",
+        },
+      ]);
+
+const schemaSlug = canonical.replace(/^\//, '').replace(/\/$/, '');
+const closingParagraphs = p.closingNote?.split(/\n\n+/).filter(Boolean) ?? [];
+---
+
+<BaseLayout
+  title={p.title}
+  description={p.description}
+  canonical={canonical}
+  ogType={showSchema ? 'article' : 'website'}
+  publishedTime={showSchema ? p.publishedAt : undefined}
+  modifiedTime={showSchema ? p.updatedAt : undefined}
+  noindex={isDemo}
+>
+  {showSchema && (
+    <BlogJsonLd
+      title={p.title}
+      description={p.description}
+      slug={schemaSlug}
+      publishedAt={p.publishedAt}
+      modifiedAt={p.updatedAt}
+      author={{
+        name: p.author.name,
+        licence: p.author.licence,
+        years: p.author.years,
+      }}
+      faqs={p.faqs}
+      breadcrumbs={breadcrumbs}
+    />
+  )}
+
+  <article class="container-x pt-10 pb-20 md:pt-14">
+    <div class="mx-auto max-w-3xl">
+      {variant === 'technical' && (
+        <div class="mb-8">
+          <TechSeoScorecard />
+        </div>
+      )}
+
+      {showSchema && (
+        <Breadcrumbs
+          items={[
+            { label: 'Home', href: '/' },
+            { label: 'Blog', href: '/blog/' },
+            { label: p.title },
+          ]}
+        />
+      )}
+
+      {heroFirst && hero && (
+        <div class={showSchema ? 'mt-8' : undefined}>
+          <SectionImage image={hero} priority />
+        </div>
+      )}
+
+      <h1 class="mt-6 font-display text-4xl font-bold leading-[1.05] tracking-tightest text-ink md:text-5xl">
+        {p.title}
+      </h1>
+
+      <div class="mt-5 flex flex-wrap items-center gap-3 text-sm text-ink/60">
+        {variant === 'bare' ? (
+          <>
+            <span>{p.author.name}</span>
+            <span aria-hidden="true">·</span>
+            <span>{formatDate(p.publishedAt)}</span>
+            <span aria-hidden="true">·</span>
+            <span>{p.readingMinutes} min read</span>
+          </>
+        ) : (
+          <>
+            <div class="flex items-center gap-2">
+              <div class="grid h-9 w-9 place-items-center rounded-full bg-brand text-xs font-bold text-white" aria-hidden="true">
+                {initials(p.author.name)}
+              </div>
+              <div>
+                <div class="font-medium text-ink">{p.author.name}</div>
+                <div class="text-xs">
+                  {variant === 'voiced' ? p.author.role : `Licensed plumber · ${business.address.suburb}`}
+                </div>
+              </div>
+            </div>
+            <span aria-hidden="true">·</span>
+            <span>
+              <span class="text-ink/70">Published </span>
+              <time datetime={p.publishedAt}>{formatDate(p.publishedAt)}</time>
+            </span>
+            {p.updatedAt && p.updatedAt !== p.publishedAt && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span>
+                  <span class="text-ink/70">Last updated </span>
+                  <time datetime={p.updatedAt}>{formatDate(p.updatedAt)}</time>
+                </span>
+              </>
+            )}
+            <span aria-hidden="true">·</span>
+            <span>{p.readingMinutes} min read</span>
+          </>
+        )}
+      </div>
+
+      {!heroFirst && hero && (
+        <div class="mt-8">
+          <SectionImage image={hero} priority />
+        </div>
+      )}
+
+      {showTldr && (
+        <div class="mt-8 rounded-2xl border border-brand/20 bg-brand-soft/60 p-6">
+          <div class="text-xs font-semibold uppercase tracking-[0.18em] text-brand-ink">TL;DR</div>
+          <p class="mt-2 text-[1.02rem] leading-relaxed text-ink/85">{p.tldr}</p>
+        </div>
+      )}
+
+      {showToc && (
+        <div class="mt-8">
+          <TableOfContents items={tocItems} />
+        </div>
+      )}
+
+      <div class="mt-10">
+        <div class="prose-plumb">
+          <Content />
+        </div>
+      </div>
+
+      {showSchema && (
+        <>
+          <div class="mt-12 rounded-3xl border border-ink/10 bg-white p-7 shadow-card">
+            <div class="text-xs font-semibold uppercase tracking-[0.18em] text-ink/60">While you're here</div>
+            <h2 class="mt-2 font-display text-xl font-bold tracking-tight md:text-2xl">
+              Other things on this site that'll save you money.
+            </h2>
+            <ul class="mt-5 space-y-3 text-sm">
+              {internalLinks.map((link) => (
+                <li class="flex items-start gap-3">
+                  <span class="mt-1 text-brand" aria-hidden="true">→</span>
+                  <span>
+                    <a href={link.href} class="font-semibold text-brand underline-offset-4 hover:underline">
+                      {link.label}
+                    </a>{" "}
+                    — {link.blurb}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {faqImage && (
+            <div class="mt-14 mb-[-2rem]">
+              <SectionImage image={faqImage} />
+            </div>
+          )}
+          <FAQ faqs={p.faqs} id="frequently-asked" />
+
+          <section id="still-stuck" class="mt-14">
+            {stillStuckImage && (
+              <div class="mb-6">
+                <SectionImage image={stillStuckImage} />
+              </div>
+            )}
+            <h2 class="font-display text-2xl font-bold tracking-tightest md:text-3xl">
+              Still stuck? Give us a call.
+            </h2>
+            <div class="prose-plumb mt-4">
+              {closingParagraphs.map((para) => <p>{para}</p>)}
+            </div>
+            <div class="mt-6 flex flex-wrap gap-3">
+              <a href={`tel:${business.phoneE164}`} class="btn-brand">
+                Call {business.phone}
+              </a>
+              <a href={isDemo ? '/v4/' : '/services/toilet-repair/'} class="btn-primary">
+                See our toilet repair page
+              </a>
+            </div>
+          </section>
+
+          <div class="mt-12">
+            <AuthorCard
+              name={p.author.name}
+              role={p.author.role}
+              licence={p.author.licence}
+              years={p.author.years}
+              bio={p.author.bio}
+            />
+          </div>
+
+          <BackToTop />
+        </>
+      )}
+    </div>
+  </article>
+</BaseLayout>

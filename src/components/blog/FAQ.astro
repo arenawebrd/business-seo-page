@@ -6,12 +6,13 @@ interface Faq {
 
 interface Props {
   faqs: Faq[];
+  id?: string;
 }
 
-const { faqs } = Astro.props;
+const { faqs, id } = Astro.props;
 ---
 
-<section class="mt-14">
+<section class="mt-14" id={id}>
   <div class="eyebrow">Frequently asked</div>
   <h2 class="mt-3 font-display text-2xl font-bold tracking-tightest md:text-3xl">
     Straight answers, marked up for Google.

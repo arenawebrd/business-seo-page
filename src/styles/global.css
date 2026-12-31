@@ -10,8 +10,8 @@
   --color-accent: #FFE27A;
   --color-emerald-400: #34d399;
   --color-emerald-500: #10b981;
-  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
-  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Inter", system-ui, sans-serif;
   --tracking-tightest: -0.035em;
   --shadow-card: 0 1px 2px rgba(11,11,15,0.04), 0 12px 32px -12px rgba(11,11,15,0.12);
   --radius-xl2: 1.25rem;
@@ -21,6 +21,8 @@ html {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   scroll-behavior: smooth;
+  /* Keep anchor targets and focused controls clear of the sticky header. */
+  scroll-padding-top: 5rem;
 }
 
 body {
@@ -84,6 +86,19 @@ body {
 .prose-plumb strong {
   @apply font-semibold text-ink;
 }
+.prose-plumb table {
+  @apply my-6 w-full border-collapse overflow-hidden rounded-xl text-sm;
+}
+.prose-plumb th,
+.prose-plumb td {
+  @apply border border-ink/10 bg-white px-4 py-3 text-left align-top text-ink/80;
+}
+.prose-plumb th {
+  @apply bg-mist/50 font-semibold text-ink;
+}
+.prose-plumb img {
+  @apply my-8 aspect-[16/9] w-full rounded-2xl object-cover shadow-card;
+}
 .prose-plumb code {
   @apply rounded bg-ink/5 px-1.5 py-0.5 font-mono text-[0.9em];
 }
@@ -94,4 +109,180 @@ body {
   background-position: 0 100%;
   background-repeat: repeat-x;
   padding-bottom: 2px;
+}
+
+/* Home dropdown submenu (desktop nav). */
+.nav-home-menu {
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease,
+    visibility 0.15s ease;
+}
+.nav-home:hover .nav-home-menu,
+.nav-home:focus-within .nav-home-menu {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+}
+.nav-home:hover .nav-home-chevron,
+.nav-home:focus-within .nav-home-chevron {
+  transform: rotate(180deg);
+}
+
+/* Floating back-to-top button — hidden until the page is scrolled. */
+.back-to-top {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  pointer-events: none;
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease,
+    visibility 0.25s ease,
+    background-color 0.2s ease;
+}
+.back-to-top.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top {
+    transition: none;
+  }
+}
+
+/* ── Site header ────────────────────────────────────────────────
+   Sticky frosted bar by default. On the homepage (.site-header--overlay)
+   it is fixed and transparent over the dark hero, then gains the frosted
+   paper background once the page scrolls (.is-scrolled toggled in Header). */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 5%, transparent);
+  background: color-mix(in srgb, var(--color-paper) 80%, transparent);
+  backdrop-filter: blur(12px);
+  color: var(--color-ink);
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease,
+    backdrop-filter 0.3s ease;
+}
+
+.site-header--overlay {
+  position: fixed;
+  left: 0;
+  right: 0;
+  border-bottom-color: transparent;
+  background: transparent;
+  backdrop-filter: none;
+  color: var(--color-paper);
+}
+
+.site-header--overlay.is-scrolled {
+  border-bottom-color: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  background: color-mix(in srgb, var(--color-paper) 88%, transparent);
+  backdrop-filter: blur(12px);
+  color: var(--color-ink);
+}
+
+/* Logo swaps between light (over hero) and dark (scrolled / inner pages). */
+.header-logo-light {
+  display: none;
+}
+.site-header--overlay:not(.is-scrolled) .header-logo-dark {
+  display: none;
+}
+.site-header--overlay:not(.is-scrolled) .header-logo-light {
+  display: inline-flex;
+}
+
+/* Nav links */
+.header-link {
+  color: color-mix(in srgb, var(--color-ink) 75%, transparent);
+}
+.header-link:hover {
+  background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  color: var(--color-ink);
+}
+.site-header--overlay .header-link {
+  color: color-mix(in srgb, var(--color-paper) 78%, transparent);
+}
+.site-header--overlay .header-link:hover {
+  background: rgb(255 255 255 / 0.1);
+  color: var(--color-paper);
+}
+.site-header--overlay.is-scrolled .header-link {
+  color: color-mix(in srgb, var(--color-ink) 75%, transparent);
+}
+.site-header--overlay.is-scrolled .header-link:hover {
+  background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  color: var(--color-ink);
+}
+
+/* Phone number */
+.header-phone {
+  color: color-mix(in srgb, var(--color-ink) 80%, transparent);
+}
+.header-phone:hover {
+  color: var(--color-ink);
+}
+.site-header--overlay .header-phone {
+  color: color-mix(in srgb, var(--color-paper) 85%, transparent);
+}
+.site-header--overlay .header-phone:hover {
+  color: var(--color-paper);
+}
+.site-header--overlay.is-scrolled .header-phone {
+  color: color-mix(in srgb, var(--color-ink) 80%, transparent);
+}
+.site-header--overlay.is-scrolled .header-phone:hover {
+  color: var(--color-ink);
+}
+
+/* Call button */
+.site-header--overlay .header-cta {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.site-header--overlay .header-cta:hover {
+  background: var(--color-accent);
+  color: var(--color-ink);
+}
+.site-header--overlay.is-scrolled .header-cta {
+  background: var(--color-brand);
+  color: #fff;
+}
+.site-header--overlay.is-scrolled .header-cta:hover {
+  background: var(--color-brand-ink);
+  color: #fff;
+}
+
+/* Mobile menu trigger */
+.header-menu {
+  color: color-mix(in srgb, var(--color-ink) 80%, transparent);
+}
+.header-menu:hover {
+  background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  color: var(--color-ink);
+}
+.site-header--overlay .header-menu {
+  color: var(--color-paper);
+}
+.site-header--overlay .header-menu:hover {
+  background: rgb(255 255 255 / 0.1);
+  color: var(--color-paper);
+}
+.site-header--overlay.is-scrolled .header-menu {
+  color: color-mix(in srgb, var(--color-ink) 80%, transparent);
+}
+.site-header--overlay.is-scrolled .header-menu:hover {
+  background: color-mix(in srgb, var(--color-ink) 5%, transparent);
+  color: var(--color-ink);
 }

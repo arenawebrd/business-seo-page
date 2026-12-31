@@ -1,6 +1,8 @@
 export interface Location {
   slug: string;
   suburb: string;
+  lat: number;
+  lng: number;
   tagline: string;
   description: string;
   distance: string;
@@ -11,6 +13,8 @@ export interface Location {
 export const locations: Location[] = [
   {
     slug: "prahran",
+    lat: -37.8509,
+    lng: 144.9927,
     suburb: "Prahran",
     tagline: "Same-day plumber in Prahran.",
     description:
@@ -21,6 +25,8 @@ export const locations: Location[] = [
   },
   {
     slug: "south-yarra",
+    lat: -37.8396,
+    lng: 144.9921,
     suburb: "South Yarra",
     tagline: "Licensed plumber in South Yarra.",
     description:
@@ -31,6 +37,8 @@ export const locations: Location[] = [
   },
   {
     slug: "windsor",
+    lat: -37.8544,
+    lng: 144.9922,
     suburb: "Windsor",
     tagline: "Plumber Windsor locals trust.",
     description:
@@ -41,6 +49,8 @@ export const locations: Location[] = [
   },
   {
     slug: "st-kilda",
+    lat: -37.8676,
+    lng: 144.9809,
     suburb: "St Kilda",
     tagline: "Emergency plumber in St Kilda.",
     description:
@@ -51,6 +61,8 @@ export const locations: Location[] = [
   },
   {
     slug: "armadale",
+    lat: -37.8565,
+    lng: 145.0205,
     suburb: "Armadale",
     tagline: "Plumber Armadale — flat prices.",
     description:
@@ -61,6 +73,8 @@ export const locations: Location[] = [
   },
   {
     slug: "toorak",
+    lat: -37.8493,
+    lng: 145.014,
     suburb: "Toorak",
     tagline: "Plumber Toorak — premium service.",
     description:
@@ -71,6 +85,8 @@ export const locations: Location[] = [
   },
   {
     slug: "malvern",
+    lat: -37.8615,
+    lng: 145.035,
     suburb: "Malvern",
     tagline: "Same-day plumber Malvern.",
     description:
@@ -81,6 +97,8 @@ export const locations: Location[] = [
   },
   {
     slug: "caulfield",
+    lat: -37.8771,
+    lng: 145.0225,
     suburb: "Caulfield",
     tagline: "Plumber Caulfield — same-day service.",
     description:
@@ -91,6 +109,8 @@ export const locations: Location[] = [
   },
   {
     slug: "elwood",
+    lat: -37.8817,
+    lng: 144.9827,
     suburb: "Elwood",
     tagline: "Plumber Elwood — honest pricing.",
     description:
@@ -101,6 +121,8 @@ export const locations: Location[] = [
   },
   {
     slug: "brighton",
+    lat: -37.9056,
+    lng: 145.002,
     suburb: "Brighton",
     tagline: "Plumber Brighton — same-day if we can.",
     description:

@@ -1,16 +1,9 @@
 ---
-export interface PexelsImage {
-  file: string;
-  alt: string;
-  photographer: string;
-  photographerUrl: string;
-  pexelsUrl: string;
-  width: number;
-  height: number;
-}
+import { Image } from 'astro:assets';
+import type { BlogImage } from '../../lib/images';
 
 interface Props {
-  image: PexelsImage;
+  image: BlogImage;
   priority?: boolean;
   class?: string;
 }
@@ -19,35 +12,40 @@ const { image, priority = false, class: className = '' } = Astro.props;
 ---
 
 <figure class={`my-8 ${className}`}>
-  <img
-    src={image.file}
+  <Image
+    src={image.src}
     alt={image.alt}
-    width={image.width}
-    height={image.height}
-    loading={priority ? 'eager' : 'lazy'}
-    decoding={priority ? 'sync' : 'async'}
-    fetchpriority={priority ? 'high' : 'auto'}
+    widths={[480, 720, 1080]}
     sizes="(min-width: 768px) 720px, 100vw"
+    loading={priority ? 'eager' : 'lazy'}
+    decoding="async"
+    fetchpriority={priority ? 'high' : 'auto'}
     class="aspect-[16/9] w-full rounded-2xl object-cover shadow-card"
   />
-  <figcaption class="mt-2 text-center text-[11px] text-ink/70">
-    Photo by{" "}
-    <a
-      href={image.photographerUrl}
-      target="_blank"
-      rel="noopener nofollow"
-      class="text-ink/80 underline-offset-4 hover:text-ink hover:underline"
-    >
-      {image.photographer}
-    </a>{" "}
-    on{" "}
-    <a
-      href={image.pexelsUrl || 'https://www.pexels.com'}
-      target="_blank"
-      rel="noopener nofollow"
-      class="text-ink/80 underline-offset-4 hover:text-ink hover:underline"
-    >
-      Pexels
-    </a>
-  </figcaption>
+  {image.photographer && (
+    <figcaption class="mt-2 text-center text-[11px] text-ink/70">
+      Photo by{" "}
+      {image.photographerUrl ? (
+        <a
+          href={image.photographerUrl}
+          target="_blank"
+          rel="noopener nofollow"
+          class="text-ink/80 underline-offset-4 hover:text-ink hover:underline"
+        >
+          {image.photographer}
+        </a>
+      ) : (
+        <span class="text-ink/80">{image.photographer}</span>
+      )}{" "}
+      on{" "}
+      <a
+        href={image.pexelsUrl || 'https://www.pexels.com'}
+        target="_blank"
+        rel="noopener nofollow"
+        class="text-ink/80 underline-offset-4 hover:text-ink hover:underline"
+      >
+        Pexels
+      </a>
+    </figcaption>
+  )}
 </figure>

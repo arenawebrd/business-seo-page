@@ -1,0 +1,63 @@
+---
+import { Image } from 'astro:assets';
+import type { SiteImageData } from '../../lib/site-images';
+
+interface Props {
+  image: SiteImageData;
+  class?: string;
+  imgClass?: string;
+  widths?: number[];
+  sizes?: string;
+  priority?: boolean;
+  credit?: boolean;
+}
+
+const {
+  image,
+  class: className = '',
+  imgClass = 'aspect-[16/9] w-full rounded-2xl object-cover shadow-card',
+  widths = [480, 800, 1200],
+  sizes = '(min-width: 1024px) 800px, 100vw',
+  priority = false,
+  credit = false,
+} = Astro.props;
+---
+
+<figure class={className}>
+  <Image
+    src={image.src}
+    alt={image.alt}
+    widths={widths}
+    sizes={sizes}
+    loading={priority ? 'eager' : 'lazy'}
+    decoding="async"
+    fetchpriority={priority ? 'high' : 'auto'}
+    class={imgClass}
+  />
+  {credit && image.photographer && (
+    <figcaption class="mt-2 text-[11px] text-ink/60">
+      Photo by{' '}
+      {image.photographerUrl ? (
+        <a
+          href={image.photographerUrl}
+          target="_blank"
+          rel="noopener nofollow"
+          class="text-ink/75 underline-offset-4 hover:text-ink hover:underline"
+        >
+          {image.photographer}
+        </a>
+      ) : (
+        <span class="text-ink/75">{image.photographer}</span>
+      )}{' '}
+      on{' '}
+      <a
+        href={image.pexelsUrl || 'https://www.pexels.com'}
+        target="_blank"
+        rel="noopener nofollow"
+        class="text-ink/75 underline-offset-4 hover:text-ink hover:underline"
+      >
+        Pexels
+      </a>
+    </figcaption>
+  )}
+</figure>

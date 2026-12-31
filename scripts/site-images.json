@@ -1,0 +1,38 @@
+{
+  "home-plumber": {
+    "query": "plumber radiator pipe",
+    "alt": "Close-up of a plumber fitting a pipe with specialised tools"
+  },
+  "about-van": {
+    "query": "white service van ladder",
+    "alt": "White service van with a ladder on the roof rack"
+  },
+  "locations-hero": {
+    "query": "Melbourne suburb aerial",
+    "alt": "Aerial view of a Melbourne suburb with houses and streets"
+  },
+  "service-blocked-drain": {
+    "query": "chrome sink drain",
+    "alt": "Close-up of a chrome sink drain with water droplets"
+  },
+  "service-burst-pipes": {
+    "query": "leaking water pipe",
+    "alt": "Leaking pipe with water dripping outdoors"
+  },
+  "service-hot-water": {
+    "query": "plumber installing steel pipes",
+    "alt": "Plumber's hands installing steel pipework indoors"
+  },
+  "service-leaking-taps": {
+    "query": "chrome faucet dripping",
+    "alt": "Modern chrome tap with a dripping water droplet"
+  },
+  "service-low-water-pressure": {
+    "query": "water pressure gauge pipes",
+    "alt": "Pressure gauge attached to water pipes"
+  },
+  "service-toilet-repair": {
+    "query": "toilet repair plumber",
+    "alt": "Tradesperson inspecting a bathroom for maintenance"
+  }
+}

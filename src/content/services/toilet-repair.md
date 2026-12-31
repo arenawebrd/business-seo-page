@@ -53,5 +53,3 @@ testimonials:
     author: "Ben D."
     suburb: "South Yarra"
 ---
-
-Toilet repair content — same as original project. The body contains the full service page content.

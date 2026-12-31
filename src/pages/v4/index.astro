@@ -3,20 +3,25 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import FeatureGrid from '../../components/home/FeatureGrid.astro';
 import HowItWorks from '../../components/home/HowItWorks.astro';
 import { baldwinParkLanding as loc } from '../../data/landing-baldwin-park';
+import { business } from '../../data/business';
+import { siteUrl } from '../../lib/site';
+
+const site = siteUrl(Astro.site);
 ---
 
 <BaseLayout
-  title={`Plumber in ${loc.city}, ${loc.state} · Same-day, flat price | Plumbing Co`}
+  title={`Plumber in ${loc.city}, ${loc.state} · Same-day, flat price | ${business.name}`}
   description={`Licensed plumber in ${loc.city}, ${loc.state}. Same-day service across the ${loc.county} — blocked drains, hot water, leaks. Flat price, no call-out fee. Call ${loc.phone}.`}
   canonical="/v4/"
   ogType="website"
+  noindex
 >
   {/* LocalBusiness schema — Baldwin Park branch */}
   <script type="application/ld+json" set:html={JSON.stringify({
     "@context": "https://schema.org",
     "@type": "Plumber",
-    name: `Plumbing Co — ${loc.city}`,
-    url: "https://plumbing-co.example.com/v4/",
+    name: `${business.name} — ${loc.city}`,
+    url: `${site}/v4/`,
     telephone: loc.phoneE164,
     email: loc.email,
     priceRange: "$$",
@@ -155,7 +160,7 @@ import { baldwinParkLanding as loc } from '../../data/landing-baldwin-park';
   </section>
 
   {/* Feature grid */}
-  <FeatureGrid />
+  <FeatureGrid hrefBlocked="#contact" hrefHotWater="#contact" hrefTaps="#contact" hrefBurst="#contact" />
 
   {/* How it works */}
   <HowItWorks />
@@ -171,7 +176,9 @@ import { baldwinParkLanding as loc } from '../../data/landing-baldwin-park';
         </h2>
       </div>
       <a
-        href="#"
+        href={loc.review.googleReviewsUrl}
+        target="_blank"
+        rel="noopener"
         class="hidden items-center gap-2 rounded-full border border-ink/10 bg-white px-4 py-2 text-sm font-medium text-ink/80 hover:bg-ink/5 md:inline-flex"
       >
         Read on Google

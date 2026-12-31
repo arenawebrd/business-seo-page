@@ -37,6 +37,7 @@ export const baldwinParkLanding = {
     rating: 4.9,
     count: 218,
     source: "Google",
+    googleReviewsUrl: "https://g.page/plumbing-co-baldwin-park",
   },
   serviceAreas: [
     "Baldwin Park",

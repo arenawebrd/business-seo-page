@@ -1,13 +1,16 @@
 ---
 import { business } from '../../data/business';
+import { siteUrl } from '../../lib/site';
+
+const site = siteUrl(Astro.site);
 
 const data = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: business.name,
   legalName: business.legalName,
-  url: business.siteUrl,
-  logo: `${business.siteUrl}/og/logo.png`,
+  url: site,
+  logo: `${site}/favicon.svg`,
   telephone: business.phoneE164,
   email: business.email,
   address: {

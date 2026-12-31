@@ -2,11 +2,17 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { locations } from '../../data/locations';
 import { business } from '../../data/business';
+import { getSiteImage } from '../../lib/site-images';
+import { hqPin, branchPins, suburbPins } from '../../lib/maps';
+import SiteImage from '../../components/site/SiteImage.astro';
+import ServiceMap from '../../components/site/ServiceMap.astro';
+
+const heroImage = getSiteImage('locations-hero');
 ---
 
 <BaseLayout
-  title="Service areas — Plumbing Co"
-  description="Licensed plumbers serving Prahran, South Yarra, Windsor, St Kilda, Armadale, Toorak, Malvern, Caulfield, Elwood, Brighton. Same-day across Melbourne's inner south."
+  title={`Service areas — ${business.name}`}
+  description={`Licensed plumbers serving ${locations.map((l) => l.suburb).join(', ')}. Same-day across ${business.region}.`}
   canonical="/locations/"
 >
   <section class="container-x pt-10 pb-20 md:pt-16">
@@ -21,7 +27,19 @@ import { business } from '../../data/business';
       </p>
     </header>
 
-    <div class="mx-auto mt-14 grid max-w-4xl gap-4 sm:grid-cols-2 md:grid-cols-3">
+    {heroImage && (
+      <SiteImage
+        image={heroImage}
+        class="mx-auto mt-12 max-w-4xl"
+        imgClass="aspect-[21/9] w-full rounded-3xl object-cover shadow-card"
+        widths={[640, 960, 1280]}
+        sizes="(min-width: 1024px) 896px, 100vw"
+        priority
+        credit
+      />
+    )}
+
+    <div class="mx-auto mt-12 grid max-w-4xl gap-4 sm:grid-cols-2 md:grid-cols-3">
       {locations.map((loc) => (
         <a
           href={`/locations/${loc.slug}/`}
@@ -42,6 +60,27 @@ import { business } from '../../data/business';
       ))}
     </div>
 
+    {/* Service area map */}
+    <section class="mx-auto mt-16 max-w-4xl">
+      <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div class="eyebrow">On the map</div>
+          <h2 class="mt-3 font-display text-2xl font-bold tracking-tightest text-ink md:text-3xl">
+            Based in {business.address.suburb}, covering {business.region}.
+          </h2>
+        </div>
+        <p class="max-w-md text-sm text-ink/65">
+          Marker shows our office. Most suburbs in the list are a 5–18 minute drive away.
+        </p>
+      </div>
+      <ServiceMap
+        title={`Map of ${business.name}'s service area around ${business.address.suburb}`}
+        pins={[hqPin(), ...branchPins(), ...suburbPins(locations)]}
+        radiusKm={business.serviceArea.radiusKm}
+        polygon={business.serviceArea.polygon}
+      />
+    </section>
+
     {/* CTA — matches homepage FinalCta */}
     <section id="contact" class="container-x mt-16">
       <div class="relative overflow-hidden rounded-3xl border border-ink/10 bg-paper p-10 md:p-16">
@@ -56,7 +95,7 @@ import { business } from '../../data/business';
               We might still help.
             </h2>
             <p class="mt-4 max-w-xl text-ink/70">
-              Our core area is inner south Melbourne, but we occasionally take jobs further out.
+              Our core area is {business.region}, but we occasionally take jobs further out.
               Call us and we'll tell you honestly — worst case, we'll point you to someone who can help.
             </p>
           </div>

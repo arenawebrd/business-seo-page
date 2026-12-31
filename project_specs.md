@@ -43,13 +43,13 @@ This is a demo site showing the SEO workflow for a fictional plumbing business i
 
 ## Technical
 
-- **Framework:** Astro 5
+- **Framework:** Astro 7
 - **Styling:** Tailwind CSS 4
 - **TypeScript:** Yes
 - **Output:** Static site
 - **Sitemap:** Auto-generated via @astrojs/sitemap
-- **Robots:** public/robots.txt
-- **Images:** Pexels API (optional, run fetch-pexels.mjs)
+- **Robots:** generated at build time by src/pages/robots.txt.ts
+- **Images:** src/assets/blog via astro:assets; Pexels API (optional, run fetch-pexels.mjs)
 
 ## SEO checklist (applied in v5)
 
